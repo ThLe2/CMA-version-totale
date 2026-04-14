@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM – Culture Générale Consulaire CMA</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+ 
+  header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 100%);
+    color: white;
+    padding: 36px 24px 28px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  header h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px; }
+  header p  { margin-top: 8px; font-size: 1rem; opacity: 0.85; }
+ 
+  /* ---- NAV TABS ---- */
+  #tabs-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 18px 20px 0;
+    background: #fff;
+    border-bottom: 3px solid #e0e7ef;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .tab-btn {
+    padding: 9px 16px;
+    border: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: #f0f2f5;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #4a5568;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: #dbeafe; color: #1e3a5f; }
+  .tab-btn.active {
+    background: #1e3a5f;
+    color: white;
+    border-color: #1e3a5f;
+  }
+ 
+  /* ---- SECTIONS ---- */
+  .section { display: none; padding: 28px 20px 60px; max-width: 860px; margin: 0 auto; }
+  .section.active { display: block; }
+ 
+  .section-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #1e3a5f;
+    margin-bottom: 6px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid #2d6a9f;
+  }
+  .section-subtitle {
+    font-size: 0.9rem;
+    color: #718096;
+    margin-bottom: 28px;
+  }
+ 
+  /* ---- QUESTION CARD ---- */
+  .question-card {
+    background: white;
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    border-left: 5px solid #2d6a9f;
+    transition: box-shadow 0.2s;
+  }
+  .question-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.11); }
+  .question-card.correct-card  { border-left-color: #38a169; }
+  .question-card.wrong-card    { border-left-color: #e53e3e; }
+ 
+  .question-text {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .question-num {
+    display: inline-block;
+    background: #ebf4ff;
+    color: #2d6a9f;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+ 
+  .options { display: flex; flex-direction: column; gap: 10px; }
+ 
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fafbfc;
+    cursor: pointer;
+    font-size: 0.93rem;
+    text-align: left;
+    transition: all 0.18s;
+    line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { border-color: #2d6a9f; background: #ebf4ff; }
+  .option-btn:disabled { cursor: default; }
+  .option-btn.selected-correct  { border-color: #38a169; background: #f0fff4; color: #276749; font-weight: 700; }
+  .option-btn.selected-wrong    { border-color: #e53e3e; background: #fff5f5; color: #c53030; font-weight: 700; }
+  .option-btn.reveal-correct    { border-color: #38a169; background: #f0fff4; color: #276749; font-weight: 700; }
+ 
+  .option-letter {
+    min-width: 26px; height: 26px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #4a5568;
+    font-weight: 800;
+    font-size: 0.8rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .selected-correct .option-letter { background: #38a169; color: white; }
+  .selected-wrong   .option-letter { background: #e53e3e; color: white; }
+  .reveal-correct   .option-letter { background: #38a169; color: white; }
+ 
+  .feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #f0fff4; color: #276749; border-left: 4px solid #38a169; }
+  .feedback.wrong   { background: #fff5f5; color: #c53030; border-left: 4px solid #e53e3e; }
+ 
+  /* ---- SCORE BAR ---- */
+  .score-bar {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 24px;
+    margin-bottom: 26px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .score-label { font-weight: 700; color: #1e3a5f; font-size: 0.95rem; }
+  .score-val   { font-size: 1.5rem; font-weight: 900; color: #2d6a9f; }
+  .score-out   { color: #718096; font-size: 0.85rem; }
+  .score-pct   {
+    margin-left: auto;
+    font-size: 1.1rem;
+    font-weight: 800;
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: #ebf4ff;
+    color: #1e3a5f;
+  }
+ 
+  /* ---- GLOBAL SCORE ---- */
+  #global-score {
+    background: linear-gradient(135deg, #1e3a5f, #2d6a9f);
+    color: white;
+    border-radius: 16px;
+    padding: 26px 28px;
+    margin: 28px 20px;
+    max-width: 860px;
+    margin-left: auto; margin-right: auto;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(30,58,95,0.35);
+  }
+  #global-score h2 { font-size: 1.3rem; margin-bottom: 8px; opacity: 0.9; }
+  #global-score .big-score { font-size: 3rem; font-weight: 900; }
+  #global-score .big-score span { font-size: 1.2rem; opacity: 0.75; }
+ 
+  .reset-btn {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 10px 26px;
+    background: white;
+    color: #1e3a5f;
+    border: none;
+    border-radius: 30px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .reset-btn:hover { transform: scale(1.04); }
+</style>
+</head>
+<body>
+ 
+<header>
+  <h1>🏛️ QCM – Culture Générale Consulaire CMA</h1>
+  <p>5 thèmes · 40 questions · Résultats instantanés</p>
+</header>
+ 
+<!-- SCORE GLOBAL -->
+<div id="global-score">
+  <h2>Score global</h2>
+  <div class="big-score" id="total-display">0 <span>/ 40</span></div>
+  <button class="reset-btn" onclick="resetAll()">🔄 Recommencer tout</button>
+</div>
+ 
+<!-- NAVIGATION -->
+<div id="tabs-nav">
+  <button class="tab-btn active" onclick="showTab('t1')">🎯 Identifier le public</button>
+  <button class="tab-btn" onclick="showTab('t2')">📚 Les formations</button>
+  <button class="tab-btn" onclick="showTab('t3')">🔄 SFER</button>
+  <button class="tab-btn" onclick="showTab('t4')">📋 Les formalités</button>
+  <button class="tab-btn" onclick="showTab('t5')">📞 Le CRC</button>
+</div>
+ 
+<!-- ===================== THÈME 1 ===================== -->
+<div id="t1" class="section active">
+  <div class="section-title">🎯 Thème 1 – Identifier le public</div>
+  <div class="section-subtitle">Public visé par la CMA, types de formations et acteurs de l'écosystème</div>
+  <div id="score-t1" class="score-bar">
+    <span class="score-label">Score :</span>
+    <span class="score-val" id="sv-t1">0</span>
+    <span class="score-out">/ 8</span>
+    <span class="score-pct" id="sp-t1">0 %</span>
+  </div>
+ 
+  <!-- Q1 -->
+  <div class="question-card" id="q1">
+    <span class="question-num">Q1</span>
+    <div class="question-text">Quel est l'âge habituel pour signer un contrat d'apprentissage ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q1',false)"><span class="option-letter">A</span>14 à 25 ans</button>
+      <button class="option-btn" onclick="answer(this,'q1',true)"><span class="option-letter">B</span>16 à 29 ans révolus</button>
+      <button class="option-btn" onclick="answer(this,'q1',false)"><span class="option-letter">C</span>18 à 35 ans</button>
+      <button class="option-btn" onclick="answer(this,'q1',false)"><span class="option-letter">D</span>15 à 30 ans</button>
+    </div>
+    <div class="feedback" id="fb-q1"></div>
+  </div>
+ 
+  <!-- Q2 -->
+  <div class="question-card" id="q2">
+    <span class="question-num">Q2</span>
+    <div class="question-text">Dans quel cas une personne peut-elle signer un contrat d'apprentissage SANS limite d'âge ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q2',false)"><span class="option-letter">A</span>Si elle est salariée depuis plus de 5 ans</button>
+      <button class="option-btn" onclick="answer(this,'q2',false)"><span class="option-btn"><span class="option-letter">B</span>Si elle habite en zone rurale</span></button>
+      <button class="option-btn" onclick="answer(this,'q2',true)"><span class="option-letter">C</span>Si elle bénéficie de la RQTH (Reconnaissance Qualité Travailleur Handicapé)</button>
+      <button class="option-btn" onclick="answer(this,'q2',false)"><span class="option-letter">D</span>Si elle est mère de famille</button>
+    </div>
+    <div class="feedback" id="fb-q2"></div>
+  </div>
+ 
+  <!-- Q3 -->
+  <div class="question-card" id="q3">
+    <span class="question-num">Q3</span>
+    <div class="question-text">Que signifie l'acronyme CCF dans l'écosystème CMA ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q3',false)"><span class="option-letter">A</span>Chargé de Coordination Financière</button>
+      <button class="option-btn" onclick="answer(this,'q3',true)"><span class="option-letter">B</span>Chargé de Clientèle Formation</button>
+      <button class="option-btn" onclick="answer(this,'q3',false)"><span class="option-letter">C</span>Centre de Communication et de Formation</button>
+      <button class="option-btn" onclick="answer(this,'q3',false)"><span class="option-letter">D</span>Conseiller en Compétences et Formation</button>
+    </div>
+    <div class="feedback" id="fb-q3"></div>
+  </div>
+ 
+  <!-- Q4 -->
+  <div class="question-card" id="q4">
+    <span class="question-num">Q4</span>
+    <div class="question-text">Quel acteur est décrit comme « l'expert pour la viabilité et la croissance » de l'entreprise ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q4',false)"><span class="option-letter">A</span>Le CCF</button>
+      <button class="option-btn" onclick="answer(this,'q4',false)"><span class="option-letter">B</span>Le PP (Porteur de projet)</button>
+      <button class="option-btn" onclick="answer(this,'q4',true)"><span class="option-letter">C</span>Le CDE (Chargé de Développement Économique)</button>
+      <button class="option-btn" onclick="answer(this,'q4',false)"><span class="option-letter">D</span>Le RIC</button>
+    </div>
+    <div class="feedback" id="fb-q4"></div>
+  </div>
+ 
+  <!-- Q5 -->
+  <div class="question-card" id="q5">
+    <span class="question-num">Q5</span>
+    <div class="question-text">Quelle formation délivre un diplôme d'État officiel validé et classé par niveau ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q5',false)"><span class="option-letter">A</span>Formation qualifiante</button>
+      <button class="option-btn" onclick="answer(this,'q5',false)"><span class="option-letter">B</span>Formation certifiante</button>
+      <button class="option-btn" onclick="answer(this,'q5',true)"><span class="option-letter">C</span>Formation diplômante (FCD/APP)</button>
+      <button class="option-btn" onclick="answer(this,'q5',false)"><span class="option-letter">D</span>Formation transversale</button>
+    </div>
+    <div class="feedback" id="fb-q5"></div>
+  </div>
+ 
+  <!-- Q6 -->
+  <div class="question-card" id="q6">
+    <span class="question-num">Q6</span>
+    <div class="question-text">Qu'est-ce que le FAFCEA ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q6',false)"><span class="option-letter">A</span>Un registre national des certifications professionnelles</button>
+      <button class="option-btn" onclick="answer(this,'q6',true)"><span class="option-letter">B</span>Le Fond d'Assurance Formation des Chefs d'Entreprise Artisanale</button>
+      <button class="option-btn" onclick="answer(this,'q6',false)"><span class="option-letter">C</span>Un programme régional de financement des apprentis</button>
+      <button class="option-btn" onclick="answer(this,'q6',false)"><span class="option-letter">D</span>Un fonds de soutien aux formations transversales</button>
+    </div>
+    <div class="feedback" id="fb-q6"></div>
+  </div>
+ 
+  <!-- Q7 -->
+  <div class="question-card" id="q7">
+    <span class="question-num">Q7</span>
+    <div class="question-text">Quelle est la validation finale d'une formation qualifiante ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q7',false)"><span class="option-letter">A</span>Diplôme d'État</button>
+      <button class="option-btn" onclick="answer(this,'q7',false)"><span class="option-letter">B</span>Titre professionnel</button>
+      <button class="option-btn" onclick="answer(this,'q7',true)"><span class="option-letter">C</span>Attestation de stage ou Certificat d'aptitude</button>
+      <button class="option-btn" onclick="answer(this,'q7',false)"><span class="option-letter">D</span>RNCP</button>
+    </div>
+    <div class="feedback" id="fb-q7"></div>
+  </div>
+ 
+  <!-- Q8 -->
+  <div class="question-card" id="q8">
+    <span class="question-num">Q8</span>
+    <div class="question-text">Quel type de financement le Porteur de Projet peut-il utiliser pour accéder à une formation continue ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q8',false)"><span class="option-letter">A</span>La taxe d'apprentissage et le RNCP</button>
+      <button class="option-btn" onclick="answer(this,'q8',true)"><span class="option-letter">B</span>Le CPF ou le FAFCEA</button>
+      <button class="option-btn" onclick="answer(this,'q8',false)"><span class="option-letter">C</span>Le PRF uniquement</button>
+      <button class="option-btn" onclick="answer(this,'q8',false)"><span class="option-letter">D</span>Le MDF et la SFER uniquement</button>
+    </div>
+    <div class="feedback" id="fb-q8"></div>
+  </div>
+</div>
+ 
+<!-- ===================== THÈME 2 ===================== -->
+<div id="t2" class="section">
+  <div class="section-title">📚 Thème 2 – Les formations</div>
+  <div class="section-subtitle">Formation continue, alternance, dispositifs et financement</div>
+  <div id="score-t2" class="score-bar">
+    <span class="score-label">Score :</span>
+    <span class="score-val" id="sv-t2">0</span>
+    <span class="score-out">/ 8</span>
+    <span class="score-pct" id="sp-t2">0 %</span>
+  </div>
+ 
+  <!-- Q9 -->
+  <div class="question-card" id="q9">
+    <span class="question-num">Q9</span>
+    <div class="question-text">Quelle est l'équation présentée dans la formation continue pour réussir son entrée dans le monde du travail ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q9',false)"><span class="option-letter">A</span>Un diplôme + une expérience = un emploi</button>
+      <button class="option-btn" onclick="answer(this,'q9',true)"><span class="option-letter">B</span>Une formation + un métier = un emploi</button>
+      <button class="option-btn" onclick="answer(this,'q9',false)"><span class="option-letter">C</span>Un stage + un réseau = un emploi</button>
+      <button class="option-btn" onclick="answer(this,'q9',false)"><span class="option-letter">D</span>Une compétence + une certification = un emploi</button>
+    </div>
+    <div class="feedback" id="fb-q9"></div>
+  </div>
+ 
+  <!-- Q10 -->
+  <div class="question-card" id="q10">
+    <span class="question-num">Q10</span>
+    <div class="question-text">Quelle est la différence entre une Formation Transverse (FTT) et une Formation Technique ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q10',false)"><span class="option-letter">A</span>La FTT est réservée aux apprentis, la technique aux adultes</button>
+      <button class="option-btn" onclick="answer(this,'q10',false)"><span class="option-letter">B</span>La technique est gratuite, la FTT est payante</button>
+      <button class="option-btn" onclick="answer(this,'q10',true)"><span class="option-letter">C</span>La FTT couvre des savoir-faire universels non liés à un domaine précis, la technique cible un métier précis</button>
+      <button class="option-btn" onclick="answer(this,'q10',false)"><span class="option-letter">D</span>Il n'y a pas de différence : ce sont des synonymes</button>
+    </div>
+    <div class="feedback" id="fb-q10"></div>
+  </div>
+ 
+  <!-- Q11 -->
+  <div class="question-card" id="q11">
+    <span class="question-num">Q11</span>
+    <div class="question-text">Quels sont les 4 publics cibles de la formation continue à la CMA ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q11',false)"><span class="option-letter">A</span>Lycéens, apprentis, étudiants, retraités</button>
+      <button class="option-btn" onclick="answer(this,'q11',true)"><span class="option-letter">B</span>Salariés, Demandeurs d'emploi, Artisans/Dirigeants, Profils Transverses</button>
+      <button class="option-btn" onclick="answer(this,'q11',false)"><span class="option-letter">C</span>Managers, dirigeants, freelances, fonctionnaires</button>
+      <button class="option-btn" onclick="answer(this,'q11',false)"><span class="option-letter">D</span>Porteurs de projet, créateurs, repreneurs, investisseurs</button>
+    </div>
+    <div class="feedback" id="fb-q11"></div>
+  </div>
+ 
+  <!-- Q12 -->
+  <div class="question-card" id="q12">
+    <span class="question-num">Q12</span>
+    <div class="question-text">Combien de personnes la CMA accompagne-t-elle chaque année en formation continue dans les Hauts-de-France ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q12',false)"><span class="option-letter">A</span>Plus de 1 000</button>
+      <button class="option-btn" onclick="answer(this,'q12',false)"><span class="option-letter">B</span>Plus de 3 000</button>
+      <button class="option-btn" onclick="answer(this,'q12',true)"><span class="option-letter">C</span>Plus de 7 000</button>
+      <button class="option-btn" onclick="answer(this,'q12',false)"><span class="option-letter">D</span>Plus de 15 000</button>
+    </div>
+    <div class="feedback" id="fb-q12"></div>
+  </div>
+ 
+  <!-- Q13 -->
+  <div class="question-card" id="q13">
+    <span class="question-num">Q13</span>
+    <div class="question-text">Que signifie MDF dans l'écosystème CMA ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q13',false)"><span class="option-letter">A</span>Module de Formation Diplômante</button>
+      <button class="option-btn" onclick="answer(this,'q13',true)"><span class="option-letter">B</span>Mercredi de la Formation</button>
+      <button class="option-btn" onclick="answer(this,'q13',false)"><span class="option-letter">C</span>Mission de Développement Financier</button>
+      <button class="option-btn" onclick="answer(this,'q13',false)"><span class="option-letter">D</span>Module de Formation Continue</button>
+    </div>
+    <div class="feedback" id="fb-q13"></div>
+  </div>
+ 
+  <!-- Q14 -->
+  <div class="question-card" id="q14">
+    <span class="question-num">Q14</span>
+    <div class="question-text">Qu'est-ce que les « Dispositifs Modulaires » dans le cadre du SFER ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q14',false)"><span class="option-letter">A</span>Des formations intensives visant un diplôme d'État</button>
+      <button class="option-btn" onclick="answer(this,'q14',true)"><span class="option-letter">B</span>Des parcours conçus pour consolider les bases et préparer un retour en formation</button>
+      <button class="option-btn" onclick="answer(this,'q14',false)"><span class="option-letter">C</span>Des modules réservés aux apprentis en rupture de contrat</button>
+      <button class="option-btn" onclick="answer(this,'q14',false)"><span class="option-letter">D</span>Des formations en alternance pour les moins de 26 ans</button>
+    </div>
+    <div class="feedback" id="fb-q14"></div>
+  </div>
+ 
+  <!-- Q15 -->
+  <div class="question-card" id="q15">
+    <span class="question-num">Q15</span>
+    <div class="question-text">Quelles sont les 4 étapes pour intégrer une formation SFER ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q15',false)"><span class="option-letter">A</span>Candidature, entretien, test, intégration</button>
+      <button class="option-btn" onclick="answer(this,'q15',true)"><span class="option-letter">B</span>Inscription → Accompagnement → Validation → Admission</button>
+      <button class="option-btn" onclick="answer(this,'q15',false)"><span class="option-letter">C</span>Diagnostic, orientation, financement, formation</button>
+      <button class="option-btn" onclick="answer(this,'q15',false)"><span class="option-letter">D</span>Dossier, France Travail, CPF, inscription</button>
+    </div>
+    <div class="feedback" id="fb-q15"></div>
+  </div>
+ 
+  <!-- Q16 -->
+  <div class="question-card" id="q16">
+    <span class="question-num">Q16</span>
+    <div class="question-text">Quel est le troisième pilier pédagogique des formations SFER pour l'intégration immédiate dans l'emploi ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q16',false)"><span class="option-letter">A</span>Axée sur la théorie</button>
+      <button class="option-btn" onclick="answer(this,'q16',false)"><span class="option-letter">B</span>Dispensée à distance</button>
+      <button class="option-btn" onclick="answer(this,'q16',true)"><span class="option-letter">C</span>Adéquation totale avec les exigences des employeurs locaux</button>
+      <button class="option-btn" onclick="answer(this,'q16',false)"><span class="option-letter">D</span>Axée sur les certifications nationales</button>
+    </div>
+    <div class="feedback" id="fb-q16"></div>
+  </div>
+</div>
+ 
+<!-- ===================== THÈME 3 ===================== -->
+<div id="t3" class="section">
+  <div class="section-title">🔄 Thème 3 – SFER (Se Former pour un Emploi en Région)</div>
+  <div class="section-subtitle">Dispositif régional de formation pour l'emploi durable</div>
+  <div id="score-t3" class="score-bar">
+    <span class="score-label">Score :</span>
+    <span class="score-val" id="sv-t3">0</span>
+    <span class="score-out">/ 8</span>
+    <span class="score-pct" id="sp-t3">0 %</span>
+  </div>
+ 
+  <!-- Q17 -->
+  <div class="question-card" id="q17">
+    <span class="question-num">Q17</span>
+    <div class="question-text">Que signifie SFER ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q17',false)"><span class="option-letter">A</span>Service de Formation et d'Emploi en Région</button>
+      <button class="option-btn" onclick="answer(this,'q17',true)"><span class="option-letter">B</span>Se Former pour un Emploi en Région</button>
+      <button class="option-btn" onclick="answer(this,'q17',false)"><span class="option-letter">C</span>Soutien à la Formation et à l'Emploi Régional</button>
+      <button class="option-btn" onclick="answer(this,'q17',false)"><span class="option-letter">D</span>Système de Formation et d'Emploi Réglementé</button>
+    </div>
+    <div class="feedback" id="fb-q17"></div>
+  </div>
+ 
+  <!-- Q18 -->
+  <div class="question-card" id="q18">
+    <span class="question-num">Q18</span>
+    <div class="question-text">Qui finance le dispositif SFER ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q18',false)"><span class="option-letter">A</span>Le gouvernement national</button>
+      <button class="option-btn" onclick="answer(this,'q18',false)"><span class="option-letter">B</span>L'OPCO de branche</button>
+      <button class="option-btn" onclick="answer(this,'q18',true)"><span class="option-letter">C</span>La Région Hauts-de-France (formation prise en charge à 100 %)</button>
+      <button class="option-btn" onclick="answer(this,'q18',false)"><span class="option-letter">D</span>France Travail exclusivement</button>
+    </div>
+    <div class="feedback" id="fb-q18"></div>
+  </div>
+ 
+  <!-- Q19 -->
+  <div class="question-card" id="q19">
+    <span class="question-num">Q19</span>
+    <div class="question-text">Combien de filières d'excellence propose le SFER dans la région ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q19',false)"><span class="option-letter">A</span>4</button>
+      <button class="option-btn" onclick="answer(this,'q19',false)"><span class="option-letter">B</span>5</button>
+      <button class="option-btn" onclick="answer(this,'q19',true)"><span class="option-letter">C</span>7</button>
+      <button class="option-btn" onclick="answer(this,'q19',false)"><span class="option-letter">D</span>10</button>
+    </div>
+    <div class="feedback" id="fb-q19"></div>
+  </div>
+ 
+  <!-- Q20 -->
+  <div class="question-card" id="q20">
+    <span class="question-num">Q20</span>
+    <div class="question-text">Parmi ces filières, laquelle NE FAIT PAS partie des 7 filières d'excellence du SFER ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q20',false)"><span class="option-letter">A</span>Coiffure</button>
+      <button class="option-btn" onclick="answer(this,'q20',false)"><span class="option-letter">B</span>Bâtiment</button>
+      <button class="option-btn" onclick="answer(this,'q20',true)"><span class="option-letter">C</span>Numérique</button>
+      <button class="option-btn" onclick="answer(this,'q20',false)"><span class="option-letter">D</span>Logistique</button>
+    </div>
+    <div class="feedback" id="fb-q20"></div>
+  </div>
+ 
+  <!-- Q21 -->
+  <div class="question-card" id="q21">
+    <span class="question-num">Q21</span>
+    <div class="question-text">Quelle est la condition OBLIGATOIRE pour qu'un demandeur d'emploi perçoive la rémunération de stage SFER ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q21',true)"><span class="option-letter">A</span>Être inscrit à France Travail</button>
+      <button class="option-btn" onclick="answer(this,'q21',false)"><span class="option-letter">B</span>Avoir un compte CPF actif</button>
+      <button class="option-btn" onclick="answer(this,'q21',false)"><span class="option-letter">C</span>Être âgé de moins de 40 ans</button>
+      <button class="option-btn" onclick="answer(this,'q21',false)"><span class="option-letter">D</span>Résider en Hauts-de-France depuis 2 ans</button>
+    </div>
+    <div class="feedback" id="fb-q21"></div>
+  </div>
+ 
+  <!-- Q22 -->
+  <div class="question-card" id="q22">
+    <span class="question-num">Q22</span>
+    <div class="question-text">Un salarié à temps partiel avec quelle durée hebdomadaire peut accéder au dispositif SFER ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q22',false)"><span class="option-letter">A</span>Moins de 30 heures par semaine</button>
+      <button class="option-btn" onclick="answer(this,'q22',true)"><span class="option-letter">B</span>Strictement moins de 24 heures par semaine</button>
+      <button class="option-btn" onclick="answer(this,'q22',false)"><span class="option-letter">C</span>Moins de 20 heures par semaine</button>
+      <button class="option-btn" onclick="answer(this,'q22',false)"><span class="option-letter">D</span>Moins de 35 heures par semaine</button>
+    </div>
+    <div class="feedback" id="fb-q22"></div>
+  </div>
+ 
+  <!-- Q23 -->
+  <div class="question-card" id="q23">
+    <span class="question-num">Q23</span>
+    <div class="question-text">Comment s'inscrit-on au SFER si l'on est accompagné par un conseiller emploi (France Travail, Mission Locale…) ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q23',false)"><span class="option-letter">A</span>En appelant directement la CMA au numéro 30 06</button>
+      <button class="option-btn" onclick="answer(this,'q23',true)"><span class="option-letter">B</span>Via KAIROS : le conseiller se charge de l'inscription</button>
+      <button class="option-btn" onclick="answer(this,'q23',false)"><span class="option-letter">C</span>Sur le site internet en remplissant un formulaire en ligne</button>
+      <button class="option-btn" onclick="answer(this,'q23',false)"><span class="option-letter">D</span>En se présentant physiquement avec un CV</button>
+    </div>
+    <div class="feedback" id="fb-q23"></div>
+  </div>
+ 
+  <!-- Q24 -->
+  <div class="question-card" id="q24">
+    <span class="question-num">Q24</span>
+    <div class="question-text">Quelle catégorie de public peut accéder au SFER grâce aux « Transitions Spécifiques » ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q24',false)"><span class="option-letter">A</span>Les étudiants en master</button>
+      <button class="option-btn" onclick="answer(this,'q24',true)"><span class="option-letter">B</span>Les personnels en uniforme en fin de contrat (armée, gendarmerie…)</button>
+      <button class="option-btn" onclick="answer(this,'q24',false)"><span class="option-letter">C</span>Les chefs d'entreprise avec plus de 10 salariés</button>
+      <button class="option-btn" onclick="answer(this,'q24',false)"><span class="option-letter">D</span>Les fonctionnaires titulaires</button>
+    </div>
+    <div class="feedback" id="fb-q24"></div>
+  </div>
+</div>
+ 
+<!-- ===================== THÈME 4 ===================== -->
+<div id="t4" class="section">
+  <div class="section-title">📋 Thème 4 – Les formalités d'entreprise</div>
+  <div class="section-subtitle">Guichet unique, formes juridiques, identifiants et registres</div>
+  <div id="score-t4" class="score-bar">
+    <span class="score-label">Score :</span>
+    <span class="score-val" id="sv-t4">0</span>
+    <span class="score-out">/ 8</span>
+    <span class="score-pct" id="sp-t4">0 %</span>
+  </div>
+ 
+  <!-- Q25 -->
+  <div class="question-card" id="q25">
+    <span class="question-num">Q25</span>
+    <div class="question-text">Depuis 2023, quel portail centralise toutes les formalités d'entreprise en France ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q25',false)"><span class="option-letter">A</span>inpi.fr</button>
+      <button class="option-btn" onclick="answer(this,'q25',true)"><span class="option-letter">B</span>formalites.entreprises.gouv.fr</button>
+      <button class="option-btn" onclick="answer(this,'q25',false)"><span class="option-letter">C</span>service-public.fr</button>
+      <button class="option-btn" onclick="answer(this,'q25',false)"><span class="option-letter">D</span>cfe.urssaf.fr</button>
+    </div>
+    <div class="feedback" id="fb-q25"></div>
+  </div>
+ 
+  <!-- Q26 -->
+  <div class="question-card" id="q26">
+    <span class="question-num">Q26</span>
+    <div class="question-text">Quelle loi a dématérialisé et centralisé les 6 réseaux historiques des CFE en un seul portail ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q26',false)"><span class="option-letter">A</span>La loi Macron</button>
+      <button class="option-btn" onclick="answer(this,'q26',false)"><span class="option-letter">B</span>La loi El Khomri</button>
+      <button class="option-btn" onclick="answer(this,'q26',true)"><span class="option-letter">C</span>La loi PACTE</button>
+      <button class="option-btn" onclick="answer(this,'q26',false)"><span class="option-letter">D</span>La loi Avenir Professionnel</button>
+    </div>
+    <div class="feedback" id="fb-q26"></div>
+  </div>
+ 
+  <!-- Q27 -->
+  <div class="question-card" id="q27">
+    <span class="question-num">Q27</span>
+    <div class="question-text">Quelle est la différence fondamentale entre une Personne Physique et une Personne Morale ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q27',true)"><span class="option-letter">A</span>La personne physique = l'entreprise EST l'individu (durée limitée à la vie humaine) ; la personne morale est une entité abstraite à existence juridique propre</button>
+      <button class="option-btn" onclick="answer(this,'q27',false)"><span class="option-letter">B</span>La personne physique peut avoir des associés, pas la morale</button>
+      <button class="option-btn" onclick="answer(this,'q27',false)"><span class="option-letter">C</span>La personne morale paie l'IR, la physique paie l'IS</button>
+      <button class="option-btn" onclick="answer(this,'q27',false)"><span class="option-letter">D</span>Il n'y a aucune différence pratique</button>
+    </div>
+    <div class="feedback" id="fb-q27"></div>
+  </div>
+ 
+  <!-- Q28 -->
+  <div class="question-card" id="q28">
+    <span class="question-num">Q28</span>
+    <div class="question-text">Suite à la réforme 2022, quelle règle s'applique désormais automatiquement à toute Entreprise Individuelle (EI) ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q28',false)"><span class="option-letter">A</span>L'obligation de s'immatriculer à l'URSSAF</button>
+      <button class="option-btn" onclick="answer(this,'q28',false)"><span class="option-letter">B</span>L'interdiction d'employer des salariés</button>
+      <button class="option-btn" onclick="answer(this,'q28',true)"><span class="option-letter">C</span>La séparation automatique des patrimoines personnel et professionnel</button>
+      <button class="option-btn" onclick="answer(this,'q28',false)"><span class="option-letter">D</span>La soumission obligatoire à l'Impôt sur les Sociétés</button>
+    </div>
+    <div class="feedback" id="fb-q28"></div>
+  </div>
+ 
+  <!-- Q29 -->
+  <div class="question-card" id="q29">
+    <span class="question-num">Q29</span>
+    <div class="question-text">Quelle est la composition d'un numéro SIRET ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q29',false)"><span class="option-letter">A</span>9 chiffres (SIREN seul)</button>
+      <button class="option-btn" onclick="answer(this,'q29',true)"><span class="option-letter">B</span>14 chiffres = SIREN (9 chiffres) + NIC (5 chiffres)</button>
+      <button class="option-btn" onclick="answer(this,'q29',false)"><span class="option-letter">C</span>10 chiffres + 1 lettre (comme le Code APE)</button>
+      <button class="option-btn" onclick="answer(this,'q29',false)"><span class="option-letter">D</span>7 chiffres attribués par l'INPI</button>
+    </div>
+    <div class="feedback" id="fb-q29"></div>
+  </div>
+ 
+  <!-- Q30 -->
+  <div class="question-card" id="q30">
+    <span class="question-num">Q30</span>
+    <div class="question-text">Pour une Personne Physique, que se passe-t-il pour son SIREN si elle change d'activité (ex. : boulanger → consultant) ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q30',false)"><span class="option-letter">A</span>Elle reçoit un nouveau SIREN</button>
+      <button class="option-btn" onclick="answer(this,'q30',true)"><span class="option-letter">B</span>Elle garde le même SIREN (un SIREN pour la vie)</button>
+      <button class="option-btn" onclick="answer(this,'q30',false)"><span class="option-letter">C</span>Son SIREN est radié puis recréé</button>
+      <button class="option-btn" onclick="answer(this,'q30',false)"><span class="option-letter">D</span>Le SIREN est suspendu pendant 6 mois</button>
+    </div>
+    <div class="feedback" id="fb-q30"></div>
+  </div>
+ 
+  <!-- Q31 -->
+  <div class="question-card" id="q31">
+    <span class="question-num">Q31</span>
+    <div class="question-text">Comment est composé le Code APE ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q31',false)"><span class="option-letter">A</span>3 chiffres + 2 lettres</button>
+      <button class="option-btn" onclick="answer(this,'q31',true)"><span class="option-letter">B</span>4 chiffres + 1 lettre</button>
+      <button class="option-btn" onclick="answer(this,'q31',false)"><span class="option-letter">C</span>5 chiffres uniquement</button>
+      <button class="option-btn" onclick="answer(this,'q31',false)"><span class="option-letter">D</span>2 lettres + 4 chiffres</button>
+    </div>
+    <div class="feedback" id="fb-q31"></div>
+  </div>
+ 
+  <!-- Q32 -->
+  <div class="question-card" id="q32">
+    <span class="question-num">Q32</span>
+    <div class="question-text">Dans le protocole de diagnostic téléphonique, quelle est la règle d'or concernant les délais de traitement ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q32',false)"><span class="option-letter">A</span>Toujours annoncer un délai de 5 jours ouvrés</button>
+      <button class="option-btn" onclick="answer(this,'q32',true)"><span class="option-letter">B</span>Ne JAMAIS indiquer de délai de traitement – le client doit suivre son dossier via son espace personnel</button>
+      <button class="option-btn" onclick="answer(this,'q32',false)"><span class="option-letter">C</span>Communiquer le délai réel uniquement si le client insiste</button>
+      <button class="option-btn" onclick="answer(this,'q32',false)"><span class="option-letter">D</span>Donner un délai approximatif de 2 semaines par défaut</button>
+    </div>
+    <div class="feedback" id="fb-q32"></div>
+  </div>
+</div>
+ 
+<!-- ===================== THÈME 5 ===================== -->
+<div id="t5" class="section">
+  <div class="section-title">📞 Thème 5 – Le CRC (Centre de Relation Client)</div>
+  <div class="section-subtitle">Organisation, pôles de compétences et orientation client</div>
+  <div id="score-t5" class="score-bar">
+    <span class="score-label">Score :</span>
+    <span class="score-val" id="sv-t5">0</span>
+    <span class="score-out">/ 8</span>
+    <span class="score-pct" id="sp-t5">0 %</span>
+  </div>
+ 
+  <!-- Q33 -->
+  <div class="question-card" id="q33">
+    <span class="question-num">Q33</span>
+    <div class="question-text">Combien de collaborateurs experts composent le CRC de la CMA ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q33',false)"><span class="option-letter">A</span>20</button>
+      <button class="option-btn" onclick="answer(this,'q33',false)"><span class="option-letter">B</span>28</button>
+      <button class="option-btn" onclick="answer(this,'q33',true)"><span class="option-letter">C</span>34</button>
+      <button class="option-btn" onclick="answer(this,'q33',false)"><span class="option-letter">D</span>42</button>
+    </div>
+    <div class="feedback" id="fb-q33"></div>
+  </div>
+ 
+  <!-- Q34 -->
+  <div class="question-card" id="q34">
+    <span class="question-num">Q34</span>
+    <div class="question-text">Quels sont les 3 pôles de compétences du CRC ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q34',false)"><span class="option-letter">A</span>Accueil, Commercial, Technique</button>
+      <button class="option-btn" onclick="answer(this,'q34',true)"><span class="option-letter">B</span>Pôle Formation (12 postes), Pôle Éco-Formalités (12 postes), Pôle Polyvalent (10 postes)</button>
+      <button class="option-btn" onclick="answer(this,'q34',false)"><span class="option-letter">C</span>Pôle Apprentissage, Pôle Adultes, Pôle Entreprises</button>
+      <button class="option-btn" onclick="answer(this,'q34',false)"><span class="option-letter">D</span>Pôle Nord, Pôle Pas-de-Calais, Pôle Aisne</button>
+    </div>
+    <div class="feedback" id="fb-q34"></div>
+  </div>
+ 
+  <!-- Q35 -->
+  <div class="question-card" id="q35">
+    <span class="question-num">Q35</span>
+    <div class="question-text">Quels sont les 4 domaines d'intervention du Pôle Formation au CRC ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q35',true)"><span class="option-letter">A</span>Employeur, Jeunes & Reconversion, Formation Technique, Formation Transversale</button>
+      <button class="option-btn" onclick="answer(this,'q35',false)"><span class="option-letter">B</span>Apprentissage, SFER, CPF, VAE</button>
+      <button class="option-btn" onclick="answer(this,'q35',false)"><span class="option-letter">C</span>Diagnostic, Orientation, Inscription, Suivi</button>
+      <button class="option-btn" onclick="answer(this,'q35',false)"><span class="option-letter">D</span>Commercial, Administratif, Pédagogique, Financier</button>
+    </div>
+    <div class="feedback" id="fb-q35"></div>
+  </div>
+ 
+  <!-- Q36 -->
+  <div class="question-card" id="q36">
+    <span class="question-num">Q36</span>
+    <div class="question-text">Un employeur appelle le CRC et souhaite « établir des avenants et gérer la charge administrative ». Vers quelle thématique doit-il être orienté ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q36',false)"><span class="option-letter">A</span>Recrutement</button>
+      <button class="option-btn" onclick="answer(this,'q36',true)"><span class="option-letter">B</span>Administratif → Formalités au contrat d'apprentissage ou Taxe d'apprentissage</button>
+      <button class="option-btn" onclick="answer(this,'q36',false)"><span class="option-letter">C</span>Réglementaire → Médiateur de l'apprentissage</button>
+      <button class="option-btn" onclick="answer(this,'q36',false)"><span class="option-letter">D</span>Formation Transversale</button>
+    </div>
+    <div class="feedback" id="fb-q36"></div>
+  </div>
+ 
+  <!-- Q37 -->
+  <div class="question-card" id="q37">
+    <span class="question-num">Q37</span>
+    <div class="question-text">Un demandeur d'emploi de 30 ans souhaite changer de métier et accéder à une qualification reconnue. Vers quelle solution CMA doit-il être orienté ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q37',false)"><span class="option-letter">A</span>Prépa Apprentissage</button>
+      <button class="option-btn" onclick="answer(this,'q37',false)"><span class="option-letter">B</span>Formation Technique uniquement</button>
+      <button class="option-btn" onclick="answer(this,'q37',true)"><span class="option-letter">C</span>Parcours qualifiants et certifiants, SFER</button>
+      <button class="option-btn" onclick="answer(this,'q37',false)"><span class="option-letter">D</span>Contrat d'apprentissage classique</button>
+    </div>
+    <div class="feedback" id="fb-q37"></div>
+  </div>
+ 
+  <!-- Q38 -->
+  <div class="question-card" id="q38">
+    <span class="question-num">Q38</span>
+    <div class="question-text">Lors d'un appel entrant d'un profil « Employeur », quel est l'objectif principal du CRC ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q38',false)"><span class="option-letter">A</span>Vendre des formations supplémentaires</button>
+      <button class="option-btn" onclick="answer(this,'q38',false)"><span class="option-letter">B</span>Mettre fin à l'appel rapidement</button>
+      <button class="option-btn" onclick="answer(this,'q38',true)"><span class="option-letter">C</span>Analyser le besoin précis et orienter vers la bonne thématique</button>
+      <button class="option-btn" onclick="answer(this,'q38',false)"><span class="option-letter">D</span>Créer automatiquement un dossier d'apprentissage</button>
+    </div>
+    <div class="feedback" id="fb-q38"></div>
+  </div>
+ 
+  <!-- Q39 -->
+  <div class="question-card" id="q39">
+    <span class="question-num">Q39</span>
+    <div class="question-text">Quel outil CRM est utilisé pour collecter les données clients lors d'un appel au CRC (Nom, liasse, date de naissance) ?</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q39',false)"><span class="option-letter">A</span>KAIROS</button>
+      <button class="option-btn" onclick="answer(this,'q39',false)"><span class="option-letter">B</span>INPI Direct</button>
+      <button class="option-btn" onclick="answer(this,'q39',true)"><span class="option-letter">C</span>Salesforce</button>
+      <button class="option-btn" onclick="answer(this,'q39',false)"><span class="option-letter">D</span>France Travail Connect</button>
+    </div>
+    <div class="feedback" id="fb-q39"></div>
+  </div>
+ 
+  <!-- Q40 -->
+  <div class="question-card" id="q40">
+    <span class="question-num">Q40</span>
+    <div class="question-text">Un client dont le dossier est introuvable sur le portail INPI et qui a une activité purement commerciale doit être réorienté vers :</div>
+    <div class="options">
+      <button class="option-btn" onclick="answer(this,'q40',false)"><span class="option-letter">A</span>La MSA</button>
+      <button class="option-btn" onclick="answer(this,'q40',false)"><span class="option-letter">B</span>Le Greffe du Tribunal</button>
+      <button class="option-btn" onclick="answer(this,'q40',true)"><span class="option-letter">C</span>La CCI (Chambre de Commerce et d'Industrie)</button>
+      <button class="option-btn" onclick="answer(this,'q40',false)"><span class="option-letter">D</span>L'URSSAF</button>
+    </div>
+    <div class="feedback" id="fb-q40"></div>
+  </div>
+</div>
+ 
+<script>
+// ---- DATA ----
+const CORRECT_FEEDBACK = {
+  q1:  "✅ L'âge habituel est 16 à 29 ans révolus, sous réserve d'avoir satisfait à l'obligation scolaire.",
+  q2:  "✅ Les bénéficiaires de la RQTH peuvent signer un contrat d'apprentissage sans limite d'âge, tout comme les sportifs de haut niveau ou les créateurs/repreneurs d'entreprise.",
+  q3:  "✅ CCF = Chargé de Clientèle Formation, l'expert pour l'orientation pédagogique.",
+  q4:  "✅ Le CDE (Chargé de Développement Économique) est l'expert pour la viabilité et la croissance de l'entreprise.",
+  q5:  "✅ La formation diplômante (FCD/APP) est validée par l'État et classée par niveau d'années d'études.",
+  q6:  "✅ Le FAFCEA = Fond d'Assurance Formation des Chefs d'Entreprise Artisanale.",
+  q7:  "✅ La formation qualifiante délivre une attestation de stage ou un certificat d'aptitude (pas de diplôme ni titre).",
+  q8:  "✅ Le Porteur de Projet utilise son CPF ou le FAFCEA pour financer une formation continue.",
+  q9:  "✅ L'équation présentée est : Une formation + un métier = un emploi.",
+  q10: "✅ La FTT couvre des compétences universelles (gestion, numérique, langues…), la Formation Technique cible un métier précis.",
+  q11: "✅ Les 4 publics : Salariés (évoluer), Demandeurs d'emploi (reconversion), Artisans/Dirigeants (se perfectionner), Profils Transverses (compétences complémentaires).",
+  q12: "✅ La CMA accompagne plus de 7 000 personnes chaque année dans les Hauts-de-France.",
+  q13: "✅ MDF = Mercredi de la Formation, un événement régulier d'information et d'orientation.",
+  q14: "✅ Les Dispositifs Modulaires visent à consolider les bases et structurer le projet avant un apprentissage technique poussé.",
+  q15: "✅ Les 4 marches : 1. Inscription (France Travail), 2. Accompagnement (Mission Locale…), 3. Validation (pré-requis), 4. Admission (CMA).",
+  q16: "✅ Le 3e pilier = Adéquation totale : le programme s'adapte aux exigences quotidiennes des employeurs locaux.",
+  q17: "✅ SFER = Se Former pour un Emploi en Région, dispositif entièrement financé par la Région Hauts-de-France.",
+  q18: "✅ La Région Hauts-de-France finance le SFER à 100 %, supprimant ainsi la barrière financière.",
+  q19: "✅ Le SFER propose 7 filières d'excellence adaptées aux besoins du territoire.",
+  q20: "✅ Le Numérique ne fait pas partie des 7 filières. Elles sont : Alimentation, Coiffure, Esthétique, Restauration, Automobile, Logistique, Bâtiment.",
+  q21: "✅ L'inscription à France Travail est OBLIGATOIRE pour percevoir la rémunération de stage dans le cadre du SFER.",
+  q22: "✅ Les salariés à temps partiel de moins de 24 heures par semaine sont éligibles au dispositif SFER.",
+  q23: "✅ L'inscription se fait via KAIROS : le conseiller emploi (France Travail, Mission Locale, Cap'emploi) se charge de l'inscription à la réunion d'information.",
+  q24: "✅ Les personnels en uniforme (Armée de Terre, Marine, Gendarmerie, Police…) en fin ou à l'issue de contrat font partie des Transitions Spécifiques.",
+  q25: "✅ Depuis 2023, toutes les formalités passent par formalites.entreprises.gouv.fr, le Guichet Unique.",
+  q26: "✅ C'est la loi PACTE qui a dématérialisé et centralisé les 6 réseaux historiques (CFE) en un seul point d'entrée.",
+  q27: "✅ La personne physique : l'entreprise EST l'individu (durée limitée à sa vie). La personne morale est une entité abstraite avec sa propre existence juridique (potentiellement illimitée).",
+  q28: "✅ Depuis la réforme 2022, la séparation des patrimoines personnel et professionnel est automatique pour toute EI. L'ancien statut EIRL n'existe plus pour les nouvelles créations.",
+  q29: "✅ SIRET = SIREN (9 chiffres : l'identité nationale) + NIC (5 chiffres : Numéro Interne de Classement) = 14 chiffres au total.",
+  q30: "✅ Pour une Personne Physique, c'est un SIREN pour la vie, même en cas de changement d'activité ou de fermeture/réouverture.",
+  q31: "✅ Le Code APE est composé de 4 chiffres + 1 lettre (ex. : 5610A = Restauration traditionnelle).",
+  q32: "✅ Règle d'or : NE JAMAIS indiquer de délai de traitement. Le client doit suivre son dossier via son espace personnel.",
+  q33: "✅ Le CRC compte 34 collaborateurs experts répartis sur 3 pôles.",
+  q34: "✅ Les 3 pôles : Pôle Formation (12 postes), Pôle Éco-Formalités (12 postes), Pôle Polyvalent (10 postes).",
+  q35: "✅ Les 4 domaines : Employeur, Jeunes & Reconversion, Formation Technique, Formation Transversale.",
+  q36: "✅ Besoin administratif → orientation vers les « Formalités au contrat d'apprentissage » ou la gestion de la « Taxe d'apprentissage ».",
+  q37: "✅ Pour un demandeur d'emploi souhaitant une qualification certifiante, on l'oriente vers les parcours qualifiants/certifiants et le SFER.",
+  q38: "✅ L'objectif du CRC est d'analyser le besoin précis et d'orienter vers la bonne thématique : Recrutement, Administratif ou Réglementaire.",
+  q39: "✅ Salesforce est le CRM utilisé pour collecter les données clients (Nom, liasse, date de naissance) lors du diagnostic téléphonique.",
+  q40: "✅ Activité purement commerciale hors Registre des Métiers → réorientation vers la CCI (Chambre de Commerce et d'Industrie).",
+};
+ 
+const WRONG_FEEDBACK = {
+  q1:  "❌ L'âge habituel est 16 à 29 ans révolus. Des exceptions existent dès 15 ans ou au-delà de 29 ans.",
+  q2:  "❌ La RQTH est l'un des cas permettant de signer sans limite d'âge, avec les sportifs de haut niveau et les créateurs/repreneurs.",
+  q3:  "❌ CCF = Chargé de Clientèle Formation. C'est l'expert pour l'orientation pédagogique.",
+  q4:  "❌ C'est le CDE (Chargé de Développement Économique) qui est l'expert pour la viabilité et la croissance.",
+  q5:  "❌ Seule la formation diplômante (FCD/APP) délivre un diplôme d'État officiel validé et classé par niveau.",
+  q6:  "❌ FAFCEA = Fond d'Assurance Formation des Chefs d'Entreprise Artisanale.",
+  q7:  "❌ La formation qualifiante délivre une attestation ou un certificat d'aptitude, pas de diplôme ni titre.",
+  q8:  "❌ Le PP utilise le CPF (Compte Personnel de Formation) ou le FAFCEA pour financer sa formation continue.",
+  q9:  "❌ L'équation est : Une formation + un métier = un emploi.",
+  q10: "❌ La FTT est universelle (transversale à tous métiers), la Formation Technique cible un métier précis.",
+  q11: "❌ Les 4 publics sont : Salariés, Demandeurs d'emploi, Artisans/Dirigeants et Profils Transverses.",
+  q12: "❌ La CMA accompagne plus de 7 000 personnes chaque année en Hauts-de-France.",
+  q13: "❌ MDF = Mercredi de la Formation, un événement régulier d'information et d'orientation.",
+  q14: "❌ Les Dispositifs Modulaires visent à préparer un retour en formation, consolider les bases avant un apprentissage technique.",
+  q15: "❌ Les 4 étapes sont : Inscription → Accompagnement → Validation → Admission.",
+  q16: "❌ Le 3e pilier est l'Adéquation totale : le programme s'adapte aux exigences quotidiennes des employeurs locaux.",
+  q17: "❌ SFER = Se Former pour un Emploi en Région.",
+  q18: "❌ C'est la Région Hauts-de-France qui finance le SFER à 100 %.",
+  q19: "❌ Le SFER propose 7 filières d'excellence.",
+  q20: "❌ Le Numérique n'est pas dans les 7 filières. Elles sont : Alimentation, Coiffure, Esthétique, Restauration, Automobile, Logistique, Bâtiment.",
+  q21: "❌ L'inscription à France Travail est OBLIGATOIRE pour percevoir la rémunération de stage.",
+  q22: "❌ Le critère exact est : strictement moins de 24 heures par semaine.",
+  q23: "❌ Avec un conseiller emploi, l'inscription se fait via KAIROS.",
+  q24: "❌ Ce sont les personnels en uniforme en fin de contrat (armée, gendarmerie, police…) qui relèvent des Transitions Spécifiques.",
+  q25: "❌ Le Guichet Unique depuis 2023 est formalites.entreprises.gouv.fr.",
+  q26: "❌ C'est la loi PACTE qui a mis en place le Guichet Unique dématérialisé.",
+  q27: "❌ Personne physique = l'entreprise EST l'individu. Personne morale = entité abstraite avec existence juridique propre.",
+  q28: "❌ Depuis 2022, la séparation des patrimoines est automatique. L'EIRL n'existe plus pour les nouvelles créations.",
+  q29: "❌ SIRET = SIREN (9 chiffres) + NIC (5 chiffres) = 14 chiffres au total.",
+  q30: "❌ La Personne Physique conserve le même SIREN toute sa vie, même en cas de changement d'activité.",
+  q31: "❌ Le Code APE = 4 chiffres + 1 lettre (ex. 5610A).",
+  q32: "❌ Règle d'or : NE JAMAIS indiquer de délai. Le client suit son dossier via son espace personnel.",
+  q33: "❌ Le CRC compte 34 collaborateurs experts.",
+  q34: "❌ Les 3 pôles sont : Formation (12 postes), Éco-Formalités (12 postes), Polyvalent (10 postes).",
+  q35: "❌ Les 4 domaines du Pôle Formation : Employeur, Jeunes & Reconversion, Formation Technique, Formation Transversale.",
+  q36: "❌ Un besoin administratif (avenants, charge admin.) s'oriente vers les « Formalités au contrat d'apprentissage » ou la Taxe d'apprentissage.",
+  q37: "❌ Pour un DE souhaitant une qualification certifiante, on l'oriente vers les parcours qualifiants/certifiants et le SFER.",
+  q38: "❌ L'objectif du CRC est d'analyser le besoin précis puis d'orienter vers la bonne thématique.",
+  q39: "❌ C'est Salesforce qui est utilisé comme CRM pour la collecte des données lors des appels.",
+  q40: "❌ Activité purement commerciale → réorientation vers la CCI.",
+};
+ 
+// ---- SCORES ----
+const scores = { t1: 0, t2: 0, t3: 0, t4: 0, t5: 0 };
+const answered = {};
+ 
+const qToTheme = {
+  q1:'t1',q2:'t1',q3:'t1',q4:'t1',q5:'t1',q6:'t1',q7:'t1',q8:'t1',
+  q9:'t2',q10:'t2',q11:'t2',q12:'t2',q13:'t2',q14:'t2',q15:'t2',q16:'t2',
+  q17:'t3',q18:'t3',q19:'t3',q20:'t3',q21:'t3',q22:'t3',q23:'t3',q24:'t3',
+  q25:'t4',q26:'t4',q27:'t4',q28:'t4',q29:'t4',q30:'t4',q31:'t4',q32:'t4',
+  q33:'t5',q34:'t5',q35:'t5',q36:'t5',q37:'t5',q38:'t5',q39:'t5',q40:'t5',
+};
+ 
+function answer(btn, qId, isCorrect) {
+  if (answered[qId]) return;
+  answered[qId] = true;
+ 
+  const card = document.getElementById(qId);
+  const fb   = document.getElementById('fb-' + qId);
+  const allBtns = card.querySelectorAll('.option-btn');
+ 
+  allBtns.forEach(b => b.disabled = true);
+ 
+  if (isCorrect) {
+    btn.classList.add('selected-correct');
+    card.classList.add('correct-card');
+    fb.className = 'feedback correct show';
+    fb.textContent = CORRECT_FEEDBACK[qId];
+    scores[qToTheme[qId]]++;
+  } else {
+    btn.classList.add('selected-wrong');
+    card.classList.add('wrong-card');
+    fb.className = 'feedback wrong show';
+    fb.textContent = WRONG_FEEDBACK[qId];
+    // reveal correct
+    allBtns.forEach(b => {
+      if (b.onclick && b.onclick.toString().includes('true')) {
+        b.classList.add('reveal-correct');
+      }
+    });
+  }
+ 
+  updateScore(qToTheme[qId]);
+  updateTotal();
+}
+ 
+function updateScore(theme) {
+  const max = 8;
+  const s = scores[theme];
+  document.getElementById('sv-' + theme).textContent = s;
+  document.getElementById('sp-' + theme).textContent = Math.round(s / max * 100) + ' %';
+}
+ 
+function updateTotal() {
+  const total = Object.values(scores).reduce((a, b) => a + b, 0);
+  document.getElementById('total-display').innerHTML = total + ' <span>/ 40</span>';
+}
+ 
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = ['t1','t2','t3','t4','t5'].indexOf(id);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+ 
+function resetAll() {
+  Object.keys(scores).forEach(k => scores[k] = 0);
+  Object.keys(answered).forEach(k => delete answered[k]);
+ 
+  for (let i = 1; i <= 40; i++) {
+    const card = document.getElementById('q' + i);
+    if (!card) continue;
+    card.classList.remove('correct-card', 'wrong-card');
+    card.querySelectorAll('.option-btn').forEach(b => {
+      b.disabled = false;
+      b.classList.remove('selected-correct', 'selected-wrong', 'reveal-correct');
+    });
+    const fb = document.getElementById('fb-q' + i);
+    if (fb) { fb.className = 'feedback'; fb.textContent = ''; }
+  }
+ 
+  ['t1','t2','t3','t4','t5'].forEach(t => updateScore(t));
+  updateTotal();
+  showTab('t1');
+}
+</script>
+</body>
+</html>
